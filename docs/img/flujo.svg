@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="flu-t flu-d">
+<title id="flu-t">Qué hace el laboratorio</title>
+<desc id="flu-d">Cuatro etapas. Uno, preparar: preflight, infra-up, platform, app y agent. Dos, validar y analizar: smoke comprueba que llega cada métrica y calibrate mide CPU y memoria contra la carga para decidir la métrica del HPA, los umbrales y el perfil. Tres, comparar: cada corrida deja el estado inicial, aplica la estrategia (run-hpa o run-keda), espera, lanza la carga con k6, exporta las series y limpia. Cuatro, report compara las dos corridas y genera el informe.</desc>
+<style>
+text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.bg { fill: #fcfcfb; }
+.zone { fill: #f4f3ef; stroke: #e1e0d9; stroke-width: 1; }
+.cluster { fill: none; stroke: #c3c2b7; stroke-width: 1; }
+.card { fill: #ffffff; stroke: #c3c2b7; stroke-width: 1; }
+.key { stroke: #0b0b0b; stroke-width: 1.5; }
+.out { fill: #f4f3ef; stroke: #c3c2b7; stroke-width: 1; }
+.h1 { font-size: 18px; font-weight: 600; fill: #0b0b0b; }
+.h2 { font-size: 13px; fill: #52514e; }
+.t { font-size: 13px; font-weight: 600; fill: #0b0b0b; }
+.s { font-size: 12px; fill: #52514e; }
+.m { font-size: 11px; fill: #898781; }
+.zl { font-size: 12px; font-weight: 600; fill: #52514e; }
+.link { fill: none; stroke: #898781; stroke-width: 1.5; stroke-linejoin: round; }
+.head { fill: #898781; }
+.hpa { fill: #2a78d6; }
+.keda { fill: #eb6834; }
+.grid { stroke: #e1e0d9; stroke-width: 1; }
+.axis { stroke: #c3c2b7; stroke-width: 1; }
+.series { fill: none; stroke: #52514e; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1a1a19; }
+  .zone { fill: #222220; stroke: #2c2c2a; }
+  .cluster { stroke: #383835; }
+  .card { fill: #2a2a28; stroke: #44443f; }
+  .key { stroke: #f0efec; }
+  .out { fill: #222220; stroke: #44443f; }
+  .h1, .t { fill: #f0efec; }
+  .h2, .s, .zl { fill: #c3c2b7; }
+  .link { stroke: #898781; }
+  .hpa { fill: #3987e5; }
+  .keda { fill: #d95926; }
+  .grid { stroke: #2c2c2a; }
+  .axis { stroke: #383835; }
+  .series { stroke: #c3c2b7; }
+}
+</style>
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="head"/></marker></defs>
+<rect width="960" height="600" class="bg"/>
+<text x="24" y="36" class="h1">Qué hace el laboratorio, de principio a fin</text>
+<text x="24" y="58" class="h2">Los nombres en letra monoespaciada son comandos: make &lt;comando&gt; o npm run &lt;comando&gt;.</text>
+<text x="24" y="94" class="zl">1 · Preparar el clúster (una vez)</text>
+<rect x="24" y="106" width="164" height="66" rx="6" class="card"/><text x="106" y="128" class="t mono" text-anchor="middle">preflight</text><text x="106" y="144" class="s" text-anchor="middle">herramientas, sesión</text><text x="106" y="160" class="s" text-anchor="middle">de Azure y cuota</text>
+<path d="M188 139 L209 139" class="link" marker-end="url(#flecha)"/>
+<rect x="211" y="106" width="164" height="66" rx="6" class="card"/><text x="293" y="128" class="t mono" text-anchor="middle">infra-up</text><text x="293" y="144" class="s" text-anchor="middle">clúster AKS</text><text x="293" y="160" class="s" text-anchor="middle">con Terraform</text>
+<path d="M375 139 L396 139" class="link" marker-end="url(#flecha)"/>
+<rect x="398" y="106" width="164" height="66" rx="6" class="card"/><text x="480" y="128" class="t mono" text-anchor="middle">platform</text><text x="480" y="144" class="s" text-anchor="middle">Cilium + Hubble,</text><text x="480" y="160" class="s" text-anchor="middle">Prometheus y KEDA</text>
+<path d="M562 139 L583 139" class="link" marker-end="url(#flecha)"/>
+<rect x="585" y="106" width="164" height="66" rx="6" class="card"/><text x="667" y="128" class="t mono" text-anchor="middle">app</text><text x="667" y="144" class="s" text-anchor="middle">la tienda</text><text x="667" y="160" class="s" text-anchor="middle">(AKS Store Demo)</text>
+<path d="M749 139 L770 139" class="link" marker-end="url(#flecha)"/>
+<rect x="772" y="106" width="164" height="66" rx="6" class="card"/><text x="854" y="128" class="t mono" text-anchor="middle">agent</text><text x="854" y="144" class="s" text-anchor="middle">conecta el clúster</text><text x="854" y="160" class="s" text-anchor="middle">a KubeBolt</text>
+<text x="24" y="210" class="zl">2 · Validar y analizar antes de comparar</text>
+<rect x="24" y="222" width="220" height="58" rx="6" class="card"/><text x="134" y="248" class="t mono" text-anchor="middle">smoke</text><text x="134" y="264" class="s" text-anchor="middle">2 min: ¿llega cada métrica?</text>
+<path d="M244 251 L265 251" class="link" marker-end="url(#flecha)"/>
+<rect x="267" y="222" width="250" height="58" rx="6" class="card"/><text x="392" y="248" class="t mono" text-anchor="middle">calibrate</text><text x="392" y="264" class="s" text-anchor="middle">escalera de carga, réplicas fijas</text>
+<path d="M517 251 L538 251" class="link" marker-end="url(#flecha)"/>
+<rect x="540" y="222" width="396" height="58" rx="6" class="out"/><text x="738" y="248" class="t" text-anchor="middle">Revisas experimento.sugerido.env</text><text x="738" y="264" class="s" text-anchor="middle">HPA: CPU o memoria · umbrales de KEDA · perfil</text>
+<text x="24" y="318" class="zl">3 · Comparar: run-hpa y run-keda hacen los mismos seis pasos</text>
+<rect x="24" y="332" width="136" height="76" rx="6" class="card"/><text x="92" y="359" class="t" text-anchor="middle">Estado inicial</text><text x="92" y="375" class="s" text-anchor="middle">réplicas mínimas,</text><text x="92" y="391" class="s" text-anchor="middle">cola y base vacías</text>
+<path d="M160 370 L177.2 370" class="link" marker-end="url(#flecha)"/>
+<rect x="179.2" y="332" width="136" height="35" rx="6" class="card"/><rect x="179.2" y="332" width="4" height="35" rx="2" class="hpa"/><text x="249.2" y="354.5" class="t" text-anchor="middle">aplica HPA</text>
+<rect x="179.2" y="373" width="136" height="35" rx="6" class="card"/><rect x="179.2" y="373" width="4" height="35" rx="2" class="keda"/><text x="249.2" y="395.5" class="t" text-anchor="middle">aplica KEDA</text>
+<path d="M315.2 370 L332.4 370" class="link" marker-end="url(#flecha)"/>
+<rect x="334.4" y="332" width="136" height="76" rx="6" class="card"/><text x="402.4" y="367" class="t" text-anchor="middle">Asentar</text><text x="402.4" y="383" class="s" text-anchor="middle">90 s sin carga</text>
+<path d="M470.4 370 L487.6 370" class="link" marker-end="url(#flecha)"/>
+<rect x="489.6" y="332" width="136" height="76" rx="6" class="card"/><text x="557.6" y="359" class="t" text-anchor="middle">Carga con k6</text><text x="557.6" y="375" class="s" text-anchor="middle">20 min 20 s</text><text x="557.6" y="391" class="s" text-anchor="middle">5 fases</text>
+<path d="M625.6 370 L642.8 370" class="link" marker-end="url(#flecha)"/>
+<rect x="644.8" y="332" width="136" height="76" rx="6" class="card"/><text x="712.8" y="359" class="t" text-anchor="middle">Exportar</text><text x="712.8" y="375" class="s" text-anchor="middle">series cada 5 s</text><text x="712.8" y="391" class="s" text-anchor="middle">a results/</text>
+<path d="M780.8 370 L798 370" class="link" marker-end="url(#flecha)"/>
+<rect x="800" y="332" width="136" height="76" rx="6" class="card"/><text x="868" y="359" class="t" text-anchor="middle">Limpiar</text><text x="868" y="375" class="s" text-anchor="middle">quita el</text><text x="868" y="391" class="s" text-anchor="middle">autoscaler</text>
+<text x="24" y="430" class="s">Lo único que cambia entre las dos corridas es el manifiesto del segundo paso: un HPA o los ScaledObject de KEDA.</text>
+<text x="24" y="470" class="zl">4 · Leer el resultado</text>
+<rect x="24" y="482" width="220" height="58" rx="6" class="card"/><text x="134" y="508" class="t mono" text-anchor="middle">report</text><text x="134" y="524" class="s" text-anchor="middle">compara las dos corridas</text>
+<path d="M244 511 L265 511" class="link" marker-end="url(#flecha)"/>
+<rect x="267" y="482" width="669" height="58" rx="6" class="out"/><text x="601.5" y="508" class="t mono" text-anchor="middle">informe.html</text><text x="601.5" y="524" class="s" text-anchor="middle">indicadores con veredicto · gráficos HPA vs KEDA en el tiempo · detalle por fase</text>
+<text x="24" y="572" class="m">Al terminar: infra-down borra todo lo de Azure. results/ queda en tu disco y permite rehacer el informe sin clúster.</text>
+</svg>

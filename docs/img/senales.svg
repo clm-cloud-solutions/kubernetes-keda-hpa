@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 548" width="960" height="548" role="img" aria-labelledby="sen-t sen-d">
+<title id="sen-t">Las dos señales que se comparan</title>
+<desc id="sen-d">Escenario A, HPA: el uso de CPU y memoria de los pods pasa por el kubelet y metrics-server hasta el controlador HPA, que ajusta las réplicas. Mide el efecto de la carga y se satura en 100 por ciento. Escenario B, KEDA: las órdenes que llegan, medidas por el proxy L7 de Cilium y recogidas por Hubble y Prometheus, junto con los mensajes en cola de RabbitMQ, llegan a KEDA, que las entrega como métrica externa al mismo controlador HPA. Mide la causa y no tiene techo. Todo lo demás es igual en los dos escenarios.</desc>
+<style>
+text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.bg { fill: #fcfcfb; }
+.zone { fill: #f4f3ef; stroke: #e1e0d9; stroke-width: 1; }
+.cluster { fill: none; stroke: #c3c2b7; stroke-width: 1; }
+.card { fill: #ffffff; stroke: #c3c2b7; stroke-width: 1; }
+.key { stroke: #0b0b0b; stroke-width: 1.5; }
+.out { fill: #f4f3ef; stroke: #c3c2b7; stroke-width: 1; }
+.h1 { font-size: 18px; font-weight: 600; fill: #0b0b0b; }
+.h2 { font-size: 13px; fill: #52514e; }
+.t { font-size: 13px; font-weight: 600; fill: #0b0b0b; }
+.s { font-size: 12px; fill: #52514e; }
+.m { font-size: 11px; fill: #898781; }
+.zl { font-size: 12px; font-weight: 600; fill: #52514e; }
+.link { fill: none; stroke: #898781; stroke-width: 1.5; stroke-linejoin: round; }
+.head { fill: #898781; }
+.hpa { fill: #2a78d6; }
+.keda { fill: #eb6834; }
+.grid { stroke: #e1e0d9; stroke-width: 1; }
+.axis { stroke: #c3c2b7; stroke-width: 1; }
+.series { fill: none; stroke: #52514e; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1a1a19; }
+  .zone { fill: #222220; stroke: #2c2c2a; }
+  .cluster { stroke: #383835; }
+  .card { fill: #2a2a28; stroke: #44443f; }
+  .key { stroke: #f0efec; }
+  .out { fill: #222220; stroke: #44443f; }
+  .h1, .t { fill: #f0efec; }
+  .h2, .s, .zl { fill: #c3c2b7; }
+  .link { stroke: #898781; }
+  .hpa { fill: #3987e5; }
+  .keda { fill: #d95926; }
+  .grid { stroke: #2c2c2a; }
+  .axis { stroke: #383835; }
+  .series { stroke: #c3c2b7; }
+}
+</style>
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="head"/></marker></defs>
+<rect width="960" height="548" class="bg"/>
+<text x="24" y="36" class="h1">Qué se compara: la señal que alimenta al autoscaler</text>
+<text x="24" y="58" class="h2">En los dos escenarios decide el mismo controlador HPA. Cambia lo que mide.</text>
+<rect x="24" y="78" width="912" height="158" rx="8" class="zone"/>
+<rect x="24" y="78" width="5" height="158" rx="2" class="hpa"/>
+<text x="42" y="100" class="zl">Escenario A — HPA: uso de recursos de los pods (CPU o memoria, según el análisis de carga)</text>
+<rect x="42" y="118" width="176" height="54" rx="6" class="card"/><text x="130" y="142" class="t" text-anchor="middle">Pods de la tienda</text><text x="130" y="158" class="s" text-anchor="middle">CPU y memoria usadas</text>
+<rect x="250" y="118" width="150" height="54" rx="6" class="card"/><text x="325" y="142" class="t" text-anchor="middle">kubelet</text><text x="325" y="158" class="s" text-anchor="middle">cAdvisor</text>
+<path d="M218 145 L248 145" class="link" marker-end="url(#flecha)"/>
+<rect x="432" y="118" width="150" height="54" rx="6" class="card"/><text x="507" y="142" class="t" text-anchor="middle">metrics-server</text><text x="507" y="158" class="s" text-anchor="middle">muestreo periódico</text>
+<path d="M400 145 L430 145" class="link" marker-end="url(#flecha)"/>
+<rect x="614" y="118" width="140" height="54" rx="6" class="card"/><text x="684" y="142" class="t" text-anchor="middle">HPA</text><text x="684" y="158" class="s" text-anchor="middle">ciclo de 15 s</text>
+<path d="M582 145 L612 145" class="link" marker-end="url(#flecha)"/>
+<rect x="786" y="118" width="132" height="54" rx="6" class="card key"/><text x="852" y="142" class="t" text-anchor="middle">Réplicas</text><text x="852" y="158" class="s" text-anchor="middle">order · makeline</text>
+<path d="M754 145 L784 145" class="link" marker-end="url(#flecha)"/>
+<text x="42" y="198" class="s">Mide el efecto de la carga: cuánto consumen los pods.</text>
+<text x="42" y="216" class="s">Tiene techo: con request = limit de CPU la utilización no pasa de 100 %. Con objetivo 60 %, pide como mucho ×1,67 por ciclo.</text>
+<rect x="24" y="252" width="912" height="216" rx="8" class="zone"/>
+<rect x="24" y="252" width="5" height="216" rx="2" class="keda"/>
+<text x="42" y="274" class="zl">Escenario B — KEDA: demanda que llega</text>
+<rect x="42" y="292" width="176" height="54" rx="6" class="card"/><text x="130" y="316" class="t" text-anchor="middle">Proxy L7 de Cilium</text><text x="130" y="332" class="s" text-anchor="middle">órdenes que llegan</text>
+<rect x="250" y="292" width="170" height="54" rx="6" class="card"/><text x="335" y="316" class="t" text-anchor="middle">Hubble → Prometheus</text><text x="335" y="332" class="s" text-anchor="middle">scrape cada 5 s</text>
+<rect x="42" y="360" width="176" height="54" rx="6" class="card"/><text x="130" y="384" class="t" text-anchor="middle">RabbitMQ</text><text x="130" y="400" class="s" text-anchor="middle">mensajes en cola</text>
+<rect x="462" y="326" width="120" height="54" rx="6" class="card"/><text x="522" y="350" class="t" text-anchor="middle">KEDA</text><text x="522" y="366" class="s" text-anchor="middle">métrica externa</text>
+<rect x="614" y="326" width="140" height="54" rx="6" class="card"/><text x="684" y="350" class="t" text-anchor="middle">HPA</text><text x="684" y="366" class="s" text-anchor="middle">ciclo de 15 s</text>
+<rect x="786" y="326" width="132" height="54" rx="6" class="card key"/><text x="852" y="350" class="t" text-anchor="middle">Réplicas</text><text x="852" y="366" class="s" text-anchor="middle">order · makeline</text>
+<path d="M218 319 L248 319" class="link" marker-end="url(#flecha)"/>
+<path d="M420 319 L441 319 L441 344 L460 344" class="link" marker-end="url(#flecha)"/>
+<path d="M218 387 L441 387 L441 362 L460 362" class="link" marker-end="url(#flecha)"/>
+<path d="M582 353 L612 353" class="link" marker-end="url(#flecha)"/>
+<path d="M754 353 L784 353" class="link" marker-end="url(#flecha)"/>
+<text x="42" y="434" class="s">Mide la causa: cuánto trabajo llega, antes de que la aplicación lo atienda.</text>
+<text x="42" y="452" class="s">No tiene techo: 950 órdenes/s ÷ 157 por pod = 7 réplicas deseadas en el primer cálculo.</text>
+<rect x="24" y="484" width="912" height="44" rx="8" class="out"/>
+<text x="480" y="511" class="s" text-anchor="middle">Igual en los dos: la tienda · los pods · réplicas mín. y máx. · behavior · la carga · los nodos</text>
+</svg>

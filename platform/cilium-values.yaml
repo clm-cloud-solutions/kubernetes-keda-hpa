@@ -1,0 +1,69 @@
+# Cilium 1.20 sobre AKS en modo BYO CNI — valores del laboratorio.
+#
+#   helm upgrade --install cilium cilium/cilium --version 1.20.5 \
+#     -n kube-system -f platform/cilium-values.yaml
+#
+# Lo instala `make platform` (la versión sale de config/lab.env).
+
+aksbyocni:
+  enabled: true
+
+ipam:
+  operator:
+    # No debe solaparse con el service CIDR de AKS (10.0.0.0/16) ni con la VNet.
+    clusterPoolIPv4PodCIDRList:
+      - 192.168.0.0/16
+    clusterPoolIPv4MaskSize: 24
+
+# AKS trae kube-proxy; Cilium convive con él (no lo reemplazamos).
+kubeProxyReplacement: "false"
+
+# Proxy L7 (Envoy). Es lo que hace posible ver HTTP en Hubble: solo se activa
+# para los endpoints seleccionados por una CiliumNetworkPolicy con reglas L7
+# (app/l7-visibility.yaml).
+l7Proxy: true
+
+operator:
+  replicas: 1
+  nodeSelector:
+    lab/pool: system
+  prometheus:
+    enabled: true
+
+prometheus:
+  enabled: true
+
+hubble:
+  enabled: true
+
+  relay:
+    enabled: true
+    nodeSelector:
+      lab/pool: system
+    # El servidor del relay queda sin TLS en el puerto 80 (valor por defecto
+    # del chart). Es justo lo que el agente de KubeBolt usa por defecto:
+    # hubble-relay.kube-system.svc.cluster.local:80
+
+  ui:
+    enabled: true
+    nodeSelector:
+      lab/pool: system
+
+  metrics:
+    enableOpenMetrics: false
+    # Métricas de Hubble que raspa Prometheus (puerto 9965 de cada agente).
+    #
+    # Se usa `http` (v1) y NO `httpV2` a propósito. Las dos son excluyentes:
+    #   · http   → hubble_http_requests_total cuenta la petición AL LLEGAR
+    #              y hubble_http_responses_total cuenta al responder.
+    #   · httpV2 → un único contador que solo incrementa al RESPONDER.
+    # Para autoescalar hace falta la demanda (llegadas), no el caudal servido:
+    # cuando el servicio se satura, las respuestas se estancan justo cuando
+    # más réplicas hacen falta. `http` figura como deprecada en la doc de
+    # Cilium 1.20 pero sigue disponible; revisar al subir de versión.
+    enabled:
+      - dns
+      - "drop:labelsContext=source_namespace,source_workload,destination_namespace,destination_workload"
+      - tcp
+      - flow
+      - "http:labelsContext=source_namespace,source_workload,destination_namespace,destination_workload,traffic_direction"

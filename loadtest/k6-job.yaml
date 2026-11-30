@@ -1,0 +1,74 @@
+# Job de k6 — plantilla. La rellena y aplica el CLI (make run-hpa / run-keda /
+# calibrate / smoke). En `env` el CLI inyecta todas las variables de
+# config/experimento.env.
+#
+# Corre en el pool `loadgen` (con taint): k6 no le quita CPU a la tienda y nada
+# le quita CPU a k6.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: k6-${RUN_ID}
+  namespace: loadtest
+  labels:
+    app: k6
+    lab/run-id: "${RUN_ID}"
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: k6
+        lab/run-id: "${RUN_ID}"
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        lab/pool: loadgen
+      tolerations:
+        - key: lab/pool
+          operator: Equal
+          value: loadgen
+          effect: NoSchedule
+      containers:
+        - name: k6
+          image: ${K6_IMAGE}
+          command: ["/bin/sh", "-c"]
+          args:
+            # · experimental-prometheus-rw: k6 empuja sus métricas al Prometheus
+            #   del laboratorio cada 5 s. k6 2.4 la marca como deprecada (se
+            #   retira en v3, en favor de OpenTelemetry) pero funciona; la imagen
+            #   está fijada, así que no cambia bajo los pies.
+            # · --tag: run_id y estrategia quedan como etiquetas en cada serie.
+            # · El resumen JSON se vuelca al log entre marcadores para poder
+            #   recuperarlo cuando el pod ya terminó.
+            # · Código 99 = umbrales incumplidos. Es un resultado válido del
+            #   experimento, no un fallo del Job.
+            - |
+              k6 run \
+                --out experimental-prometheus-rw \
+                --tag run_id=${RUN_ID} \
+                --tag estrategia=${STRATEGY} \
+                --summary-export=/tmp/summary.json \
+                /scripts/compras.js
+              rc=$?
+              echo "LAB_K6_EXIT_CODE=$rc"
+              echo "---LAB-SUMMARY-BEGIN---"
+              cat /tmp/summary.json 2>/dev/null
+              echo
+              echo "---LAB-SUMMARY-END---"
+              if [ "$rc" -eq 0 ] || [ "$rc" -eq 99 ]; then exit 0; fi
+              exit "$rc"
+          env: ${K6_ENV}
+          resources:
+            requests:
+              cpu: "6000m"   # 30-nov: en la ráfaga k6 usó 3,8 vCPU; el nodo loadgen pasa a D8s_v5
+              memory: 3Gi
+            limits:
+              memory: 16Gi   # 8.000 VUs; D8s_v5 tiene 32 GiB
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+      volumes:
+        - name: scripts
+          configMap:
+            name: k6-scripts

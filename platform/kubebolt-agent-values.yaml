@@ -1,0 +1,32 @@
+# Agente de KubeBolt para conectar el clúster a KubeBolt Cloud.
+#
+# `make agent` lo instala así (los --set salen de config/lab.env y kubebolt.env):
+#
+#   helm upgrade --install kubebolt-agent \
+#     oci://ghcr.io/clm-cloud-solutions/kubebolt/helm/kubebolt-agent \
+#     --version 1.4.10 -n kubebolt-system \
+#     -f platform/kubebolt-agent-values.yaml \
+#     --set backendUrl=agent.kubebolt.io:443 \
+#     --set cluster.name=aks-hpa-vs-keda \
+#     --set rbac.mode=reader
+#
+# Claves tomadas del values.yaml del chart 1.4.10.
+
+# Backend remoto (KubeBolt Cloud): TLS + token de ingesta.
+tls:
+  enabled: true
+
+auth:
+  mode: ingest-token
+  ingestToken:
+    existingSecret: kubebolt-agent-token   # lo crea `make agent` desde config/kubebolt.env
+
+# Flujos de Hubble (L4, HTTP con estado y latencia, DNS). Apagado por defecto
+# en el chart desde la 1.13. La dirección del relay queda en su valor por
+# defecto, que coincide con el Cilium de este laboratorio:
+#   hubble-relay.kube-system.svc.cluster.local:80  (sin TLS)
+hubble:
+  enabled: true
+
+# El chart ya trae `tolerations: [{operator: Exists}]`, así que el DaemonSet
+# también corre en el nodo del generador de carga (que lleva taint).

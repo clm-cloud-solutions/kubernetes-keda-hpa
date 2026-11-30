@@ -1,0 +1,79 @@
+# MongoDB — donde makeline-service guarda las órdenes procesadas.
+#
+# Desviación consciente del demo 2.2.0, que usa `documentdb-local` (un emulador
+# para desarrollo, limitado a 25m de CPU en el manifiesto original). La base de
+# datos no es el objeto de estudio y no debe ser el cuello de botella, así que
+# va un MongoDB normal con recursos holgados. makeline-service habla el mismo
+# protocolo; sin usuario ni contraseña usa la rama "sin autenticación".
+#
+# Datos en emptyDir: cada corrida empieza con la colección vacía.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mongodb
+  namespace: tienda
+  labels:
+    app: mongodb
+spec:
+  serviceName: mongodb
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongodb
+  template:
+    metadata:
+      labels:
+        app: mongodb
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+        lab/pool: app
+      containers:
+        - name: mongodb
+          image: mongo:8.0
+          ports:
+            - containerPort: 27017
+              name: mongodb
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          startupProbe:
+            tcpSocket:
+              port: 27017
+            failureThreshold: 30
+            periodSeconds: 5
+          readinessProbe:
+            tcpSocket:
+              port: 27017
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: 27017
+            periodSeconds: 10
+            failureThreshold: 3
+          volumeMounts:
+            - name: data
+              mountPath: /data/db
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb
+  namespace: tienda
+  labels:
+    app: mongodb
+spec:
+  type: ClusterIP
+  selector:
+    app: mongodb
+  ports:
+    - name: mongodb
+      port: 27017
+      targetPort: 27017

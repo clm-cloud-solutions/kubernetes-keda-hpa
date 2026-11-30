@@ -1,0 +1,115 @@
+# RabbitMQ — la cola `orders` entre order-service (publica) y makeline-service
+# (consume). Misma imagen que fija AKS Store Demo 2.2.0.
+#
+# Cambios respecto al manifiesto original:
+#   · recursos reales (el original limita a 250m de CPU, insuficiente bajo carga)
+#   · plugin rabbitmq_prometheus declarado de forma explícita y puerto 15692
+#     expuesto, para registrar la profundidad de la cola
+apiVersion: v1
+kind: Secret
+metadata:
+  name: rabbitmq-secrets
+  namespace: tienda
+type: Opaque
+stringData:
+  # Credenciales de laboratorio, las mismas del demo original. No reutilizar.
+  RABBITMQ_DEFAULT_USER: username
+  RABBITMQ_DEFAULT_PASS: password
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rabbitmq-plugins
+  namespace: tienda
+data:
+  enabled_plugins: |
+    [rabbitmq_management,rabbitmq_prometheus].
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: rabbitmq
+  namespace: tienda
+  labels:
+    app: rabbitmq
+spec:
+  serviceName: rabbitmq
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rabbitmq
+  template:
+    metadata:
+      labels:
+        app: rabbitmq
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+        lab/pool: app
+      containers:
+        - name: rabbitmq
+          image: rabbitmq:4.3.2-management-alpine
+          ports:
+            - containerPort: 5672
+              name: amqp
+            - containerPort: 15672
+              name: http
+            - containerPort: 15692
+              name: metrics
+          envFrom:
+            - secretRef:
+                name: rabbitmq-secrets
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          startupProbe:
+            tcpSocket:
+              port: 5672
+            failureThreshold: 30
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            tcpSocket:
+              port: 5672
+            failureThreshold: 3
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: 5672
+            failureThreshold: 3
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          volumeMounts:
+            - name: plugins
+              mountPath: /etc/rabbitmq/enabled_plugins
+              subPath: enabled_plugins
+      volumes:
+        - name: plugins
+          configMap:
+            name: rabbitmq-plugins
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rabbitmq
+  namespace: tienda
+  labels:
+    app: rabbitmq
+spec:
+  type: ClusterIP
+  selector:
+    app: rabbitmq
+  ports:
+    - name: amqp
+      port: 5672
+      targetPort: 5672
+    - name: http
+      port: 15672
+      targetPort: 15672
+    - name: metrics
+      port: 15692
+      targetPort: 15692

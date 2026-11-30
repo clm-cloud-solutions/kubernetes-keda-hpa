@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 610" width="960" height="610" role="img" aria-labelledby="arq-t arq-d">
+<title id="arq-t">Arquitectura del laboratorio</title>
+<desc id="arq-d">Clúster AKS con tres node pools. En el pool loadgen corre k6. En el pool app corre la tienda: k6 llama a store-front, que llama a order-service y a product-service; order-service publica en RabbitMQ, makeline-service consume la cola y guarda en MongoDB. Se autoescalan order-service y makeline-service. En el pool system están Prometheus, kube-state-metrics, KEDA, metrics-server y Hubble Relay. En cada nodo corren Cilium con Hubble y el agente de KubeBolt, que envía métricas y flujos a KubeBolt Cloud.</desc>
+<style>
+text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.bg { fill: #fcfcfb; }
+.zone { fill: #f4f3ef; stroke: #e1e0d9; stroke-width: 1; }
+.cluster { fill: none; stroke: #c3c2b7; stroke-width: 1; }
+.card { fill: #ffffff; stroke: #c3c2b7; stroke-width: 1; }
+.key { stroke: #0b0b0b; stroke-width: 1.5; }
+.out { fill: #f4f3ef; stroke: #c3c2b7; stroke-width: 1; }
+.h1 { font-size: 18px; font-weight: 600; fill: #0b0b0b; }
+.h2 { font-size: 13px; fill: #52514e; }
+.t { font-size: 13px; font-weight: 600; fill: #0b0b0b; }
+.s { font-size: 12px; fill: #52514e; }
+.m { font-size: 11px; fill: #898781; }
+.zl { font-size: 12px; font-weight: 600; fill: #52514e; }
+.link { fill: none; stroke: #898781; stroke-width: 1.5; stroke-linejoin: round; }
+.head { fill: #898781; }
+.hpa { fill: #2a78d6; }
+.keda { fill: #eb6834; }
+.grid { stroke: #e1e0d9; stroke-width: 1; }
+.axis { stroke: #c3c2b7; stroke-width: 1; }
+.series { fill: none; stroke: #52514e; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1a1a19; }
+  .zone { fill: #222220; stroke: #2c2c2a; }
+  .cluster { stroke: #383835; }
+  .card { fill: #2a2a28; stroke: #44443f; }
+  .key { stroke: #f0efec; }
+  .out { fill: #222220; stroke: #44443f; }
+  .h1, .t { fill: #f0efec; }
+  .h2, .s, .zl { fill: #c3c2b7; }
+  .link { stroke: #898781; }
+  .hpa { fill: #3987e5; }
+  .keda { fill: #d95926; }
+  .grid { stroke: #2c2c2a; }
+  .axis { stroke: #383835; }
+  .series { stroke: #c3c2b7; }
+}
+</style>
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="head"/></marker></defs>
+<rect width="960" height="610" class="bg"/>
+<text x="24" y="36" class="h1">Arquitectura del laboratorio</text>
+<text x="24" y="58" class="h2">Tres node pools separan la tienda, la plataforma de medición y el generador de carga.</text>
+<rect x="24" y="104" width="160" height="84" rx="6" class="out"/><text x="104" y="135" class="t" text-anchor="middle">Tu equipo</text><text x="104" y="151" class="s" text-anchor="middle">Terraform · Helm</text><text x="104" y="167" class="s" text-anchor="middle">kubectl · CLI del lab</text>
+<rect x="24" y="470" width="160" height="84" rx="6" class="out"/><text x="104" y="501" class="t" text-anchor="middle">KubeBolt Cloud</text><text x="104" y="517" class="s" text-anchor="middle">mapa · Reliability</text><text x="104" y="533" class="s" text-anchor="middle">Insights · Kobi</text>
+<rect x="212" y="84" width="724" height="500" rx="8" class="cluster"/><text x="224" y="104" class="zl">AKS · Kubernetes 1.36 · modo BYO CNI · Cilium 1.20</text>
+<rect x="228" y="118" width="124" height="318" rx="8" class="zone"/><text x="240" y="138" class="zl">pool loadgen</text><text x="240" y="153" class="m">1 nodo, aislado</text>
+<rect x="240" y="168" width="100" height="58" rx="6" class="card"/><text x="290" y="194" class="t" text-anchor="middle">k6</text><text x="290" y="210" class="s" text-anchor="middle">Job de carga</text>
+<rect x="366" y="118" width="382" height="318" rx="8" class="zone"/><text x="378" y="138" class="zl">pool app</text><text x="378" y="153" class="m">3 nodos, cantidad fija</text>
+<rect x="382" y="168" width="150" height="58" rx="6" class="card"/><text x="457" y="194" class="t" text-anchor="middle">store-front</text><text x="457" y="210" class="s" text-anchor="middle">6 réplicas fijas</text>
+<rect x="582" y="168" width="150" height="58" rx="6" class="card key"/><text x="657" y="194" class="t" text-anchor="middle">order-service</text><text x="657" y="210" class="s" text-anchor="middle">autoescala · 2 a 15</text>
+<rect x="382" y="262" width="150" height="58" rx="6" class="card"/><text x="457" y="288" class="t" text-anchor="middle">product-service</text><text x="457" y="304" class="s" text-anchor="middle">2 réplicas fijas</text>
+<rect x="582" y="262" width="150" height="58" rx="6" class="card"/><text x="657" y="288" class="t" text-anchor="middle">RabbitMQ</text><text x="657" y="304" class="s" text-anchor="middle">cola orders</text>
+<rect x="382" y="356" width="150" height="58" rx="6" class="card"/><text x="457" y="382" class="t" text-anchor="middle">MongoDB</text><text x="457" y="398" class="s" text-anchor="middle">órdenes procesadas</text>
+<rect x="582" y="356" width="150" height="58" rx="6" class="card key"/><text x="657" y="382" class="t" text-anchor="middle">makeline-service</text><text x="657" y="398" class="s" text-anchor="middle">autoescala · 1 a 20</text>
+<path d="M340 197 L380 197" class="link" marker-end="url(#flecha)"/>
+<path d="M532 197 L580 197" class="link" marker-end="url(#flecha)"/>
+<text x="557" y="190" class="m" text-anchor="middle">HTTP</text>
+<path d="M457 226 L457 260" class="link" marker-end="url(#flecha)"/>
+<path d="M657 226 L657 260" class="link" marker-end="url(#flecha)"/>
+<text x="665" y="248" class="m">AMQP</text>
+<path d="M657 320 L657 354" class="link" marker-end="url(#flecha)"/>
+<path d="M582 385 L534 385" class="link" marker-end="url(#flecha)"/>
+<rect x="762" y="118" width="160" height="318" rx="8" class="zone"/><text x="774" y="138" class="zl">pool system</text><text x="774" y="153" class="m">2 nodos</text>
+<rect x="774" y="166" width="136" height="40" rx="6" class="card"/>
+<text x="842" y="191" class="s" text-anchor="middle">Prometheus</text>
+<rect x="774" y="218" width="136" height="40" rx="6" class="card"/>
+<text x="842" y="243" class="s" text-anchor="middle">kube-state-metrics</text>
+<rect x="774" y="270" width="136" height="40" rx="6" class="card"/>
+<text x="842" y="295" class="s" text-anchor="middle">KEDA</text>
+<rect x="774" y="322" width="136" height="40" rx="6" class="card"/>
+<text x="842" y="347" class="s" text-anchor="middle">metrics-server</text>
+<rect x="774" y="374" width="136" height="40" rx="6" class="card"/>
+<text x="842" y="399" class="s" text-anchor="middle">Hubble Relay · UI</text>
+<rect x="228" y="450" width="694" height="62" rx="8" class="zone"/><text x="240" y="470" class="zl">En cada nodo (DaemonSet)</text>
+<rect x="420" y="462" width="224" height="38" rx="6" class="card"/>
+<text x="532" y="486" class="s" text-anchor="middle">Agente de KubeBolt</text>
+<rect x="658" y="462" width="252" height="38" rx="6" class="card"/>
+<text x="784" y="486" class="s" text-anchor="middle">Cilium · proxy L7 · Hubble</text>
+<text x="228" y="548" class="m">Namespaces: tienda · loadtest (k6) · monitoring (Prometheus) · keda · kubebolt-system</text>
+<text x="228" y="566" class="m">El controlador HPA vive en el plano de control de AKS. Cantidades de nodos por defecto (terraform.tfvars).</text>
+<path d="M184 146 L210 146" class="link" marker-end="url(#flecha)"/>
+<path d="M532 500 L532 526 L186 526" class="link" marker-end="url(#flecha)"/>
+<text x="104" y="574" class="m" text-anchor="middle">métricas y flujos de Hubble</text>
+</svg>

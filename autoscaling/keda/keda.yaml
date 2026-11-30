@@ -1,0 +1,150 @@
+# ESCENARIO B — KEDA: escala según la demanda, no según el consumo.
+#
+# Plantilla: los ${...} salen de config/experimento.env.
+#   make render-keda    → muestra el manifiesto final
+#   make run-keda       → lo aplica y lanza la prueba
+#
+# Detalle importante: KEDA no reemplaza al HPA, lo alimenta. Cada ScaledObject
+# crea un HPA (keda-hpa-<nombre>) cuya métrica externa sirve KEDA. Con
+# minReplicaCount > 0 es ese HPA quien consulta la señal cada 15 s, el mismo
+# ciclo de control que en el escenario A. Lo que cambia es QUÉ se mide.
+#
+# `behavior` es idéntico al del escenario HPA.
+
+# ── Credenciales para leer la API de gestión de RabbitMQ ────────────────────
+apiVersion: v1
+kind: Secret
+metadata:
+  name: keda-rabbitmq
+  namespace: tienda
+  labels:
+    lab/estrategia: keda
+type: Opaque
+stringData:
+  # API HTTP de gestión (15672). La barra final indica el vhost por defecto.
+  host: http://username:password@rabbitmq.tienda.svc.cluster.local:15672/
+---
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: rabbitmq-http
+  namespace: tienda
+  labels:
+    lab/estrategia: keda
+spec:
+  secretTargetRef:
+    - parameter: host
+      name: keda-rabbitmq
+      key: host
+---
+# ── order-service: llegadas HTTP por segundo, medidas por Hubble ────────────
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: order-service
+  namespace: tienda
+  labels:
+    lab/estrategia: keda
+spec:
+  scaleTargetRef:
+    name: order-service
+  minReplicaCount: ${ORDER_MIN_REPLICAS}
+  maxReplicaCount: ${ORDER_MAX_REPLICAS}
+  pollingInterval: 15
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: ${SCALE_UP_STABILIZATION_SECONDS}
+          selectPolicy: Max
+          policies:
+            - type: Percent
+              value: ${SCALE_UP_PERCENT}
+              periodSeconds: ${SCALE_UP_PERIOD_SECONDS}
+            - type: Pods
+              value: ${SCALE_UP_PODS}
+              periodSeconds: ${SCALE_UP_PERIOD_SECONDS}
+        scaleDown:
+          stabilizationWindowSeconds: ${SCALE_DOWN_STABILIZATION_SECONDS}
+          policies:
+            - type: Percent
+              value: ${SCALE_DOWN_PERCENT}
+              periodSeconds: ${SCALE_DOWN_PERIOD_SECONDS}
+  triggers:
+    - type: prometheus
+      name: llegadas-http
+      # AverageValue: réplicas = ceil(llegadas totales / umbral por pod).
+      # No depende de cuántas réplicas hay ahora, así que salta directo al
+      # número necesario (con el tope que imponga `behavior`).
+      metricType: AverageValue
+      metadata:
+        serverAddress: http://prometheus.monitoring.svc.cluster.local:9090
+        # hubble_http_requests_total cuenta la petición cuando LLEGA al proxy
+        # del pod, antes de que la app la atienda: es demanda, no caudal.
+        query: sum(rate(hubble_http_requests_total{destination_namespace="tienda",destination_workload="order-service",method="POST"}[${KEDA_ORDER_RATE_WINDOW}]))
+        threshold: "${KEDA_ORDER_RPS_PER_POD}"
+---
+# ── makeline-service: ritmo de entrada + atraso de la cola ──────────────────
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: makeline-service
+  namespace: tienda
+  labels:
+    lab/estrategia: keda
+spec:
+  scaleTargetRef:
+    name: makeline-service
+  minReplicaCount: ${MAKELINE_MIN_REPLICAS}
+  maxReplicaCount: ${MAKELINE_MAX_REPLICAS}
+  pollingInterval: 15
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: ${SCALE_UP_STABILIZATION_SECONDS}
+          selectPolicy: Max
+          policies:
+            - type: Percent
+              value: ${SCALE_UP_PERCENT}
+              periodSeconds: ${SCALE_UP_PERIOD_SECONDS}
+            - type: Pods
+              value: ${SCALE_UP_PODS}
+              periodSeconds: ${SCALE_UP_PERIOD_SECONDS}
+        scaleDown:
+          stabilizationWindowSeconds: ${SCALE_DOWN_STABILIZATION_SECONDS}
+          policies:
+            - type: Percent
+              value: ${SCALE_DOWN_PERCENT}
+              periodSeconds: ${SCALE_DOWN_PERIOD_SECONDS}
+  # Dos disparadores; el HPA se queda con el que pida más réplicas.
+  triggers:
+    # Régimen: tantos consumidores como pida el ritmo al que entran las órdenes
+    # (lo que order-service va a publicar en la cola). Sin este disparador la
+    # cola vacía mandaría a mínimos y el sistema oscilaría: cola crece → escala
+    # → cola vacía → reduce → …
+    #
+    # Se mide con la misma serie de Hubble que usa order-service y no con el
+    # modo MessageRate del scaler de RabbitMQ: ese modo lee las tasas de
+    # publicación de la API de gestión, y no está comprobado que RabbitMQ 4 las
+    # registre para clientes AMQP 1.0, que es el protocolo de esta tienda.
+    - type: prometheus
+      name: ritmo-entrada
+      metricType: AverageValue
+      metadata:
+        serverAddress: http://prometheus.monitoring.svc.cluster.local:9090
+        query: sum(rate(hubble_http_requests_total{destination_namespace="tienda",destination_workload="order-service",method="POST"}[${KEDA_ORDER_RATE_WINDOW}]))
+        threshold: "${KEDA_MAKELINE_RATE_PER_POD}"
+    # Atraso: réplicas extra en proporción a los mensajes acumulados
+    # (pendientes más entregados sin confirmar, según la API de gestión).
+    - type: rabbitmq
+      name: atraso-cola
+      metricType: AverageValue
+      metadata:
+        protocol: http
+        mode: QueueLength
+        value: "${KEDA_MAKELINE_QUEUE_PER_POD}"
+        queueName: orders
+        vhostName: /
+      authenticationRef:
+        name: rabbitmq-http

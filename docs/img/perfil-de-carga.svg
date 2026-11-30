@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 452" width="960" height="452" role="img" aria-labelledby="per-t per-d">
+<title id="per-t">Perfil de carga del experimento</title>
+<desc id="per-d">Demanda en transacciones por segundo a lo largo de 20 min 20 s: Base (0:00 a 2:00), hasta 105 por segundo; Rampa gradual (2:00 a 6:00), hasta 628 por segundo; Meseta (6:00 a 10:00), hasta 628 por segundo; Ráfaga (10:00 a 14:10), hasta 950 por segundo; Descenso (14:10 a 20:20), hasta 105 por segundo.</desc>
+<style>
+text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.bg { fill: #fcfcfb; }
+.zone { fill: #f4f3ef; stroke: #e1e0d9; stroke-width: 1; }
+.cluster { fill: none; stroke: #c3c2b7; stroke-width: 1; }
+.card { fill: #ffffff; stroke: #c3c2b7; stroke-width: 1; }
+.key { stroke: #0b0b0b; stroke-width: 1.5; }
+.out { fill: #f4f3ef; stroke: #c3c2b7; stroke-width: 1; }
+.h1 { font-size: 18px; font-weight: 600; fill: #0b0b0b; }
+.h2 { font-size: 13px; fill: #52514e; }
+.t { font-size: 13px; font-weight: 600; fill: #0b0b0b; }
+.s { font-size: 12px; fill: #52514e; }
+.m { font-size: 11px; fill: #898781; }
+.zl { font-size: 12px; font-weight: 600; fill: #52514e; }
+.link { fill: none; stroke: #898781; stroke-width: 1.5; stroke-linejoin: round; }
+.head { fill: #898781; }
+.hpa { fill: #2a78d6; }
+.keda { fill: #eb6834; }
+.grid { stroke: #e1e0d9; stroke-width: 1; }
+.axis { stroke: #c3c2b7; stroke-width: 1; }
+.series { fill: none; stroke: #52514e; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1a1a19; }
+  .zone { fill: #222220; stroke: #2c2c2a; }
+  .cluster { stroke: #383835; }
+  .card { fill: #2a2a28; stroke: #44443f; }
+  .key { stroke: #f0efec; }
+  .out { fill: #222220; stroke: #44443f; }
+  .h1, .t { fill: #f0efec; }
+  .h2, .s, .zl { fill: #c3c2b7; }
+  .link { stroke: #898781; }
+  .hpa { fill: #3987e5; }
+  .keda { fill: #d95926; }
+  .grid { stroke: #2c2c2a; }
+  .axis { stroke: #383835; }
+  .series { stroke: #c3c2b7; }
+}
+</style>
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="head"/></marker></defs>
+<rect width="960" height="452" class="bg"/>
+<text x="24" y="36" class="h1">Perfil de carga: la misma demanda para las dos estrategias</text>
+<text x="24" y="58" class="h2">Transacciones de compra por segundo que inicia k6 · 20 min 20 s en total</text>
+<line x1="70" x2="916" y1="300" y2="300" class="axis"/>
+<text x="62" y="304" class="m" text-anchor="end">0</text>
+<line x1="70" x2="916" y1="202" y2="202" class="grid"/>
+<text x="62" y="206" class="m" text-anchor="end">500</text>
+<line x1="70" x2="916" y1="104" y2="104" class="grid"/>
+<text x="62" y="108" class="m" text-anchor="end">1000</text>
+<text x="62" y="92" class="m" text-anchor="end">tx/s</text>
+<text x="111.6" y="94" class="s" text-anchor="middle">Base</text>
+<line x1="153.2" x2="153.2" y1="82" y2="300" class="grid"/>
+<line x1="153.2" x2="153.2" y1="330" y2="404" class="grid"/>
+<text x="236.4" y="94" class="s" text-anchor="middle">Rampa gradual</text>
+<line x1="319.6" x2="319.6" y1="82" y2="300" class="grid"/>
+<line x1="319.6" x2="319.6" y1="330" y2="404" class="grid"/>
+<text x="402.9" y="94" class="s" text-anchor="middle">Meseta</text>
+<line x1="486.1" x2="486.1" y1="82" y2="300" class="grid"/>
+<line x1="486.1" x2="486.1" y1="330" y2="404" class="grid"/>
+<text x="572.7" y="94" class="s" text-anchor="middle">Ráfaga</text>
+<line x1="659.4" x2="659.4" y1="82" y2="300" class="grid"/>
+<line x1="659.4" x2="659.4" y1="330" y2="404" class="grid"/>
+<text x="787.7" y="94" class="s" text-anchor="middle">Descenso</text>
+<text x="70" y="316" class="m" text-anchor="middle">0:00</text>
+<text x="153.2" y="316" class="m" text-anchor="middle">2:00</text>
+<text x="236.4" y="316" class="m" text-anchor="middle">4:00</text>
+<text x="319.6" y="316" class="m" text-anchor="middle">6:00</text>
+<text x="402.9" y="316" class="m" text-anchor="middle">8:00</text>
+<text x="486.1" y="316" class="m" text-anchor="middle">10:00</text>
+<text x="569.3" y="316" class="m" text-anchor="middle">12:00</text>
+<text x="652.5" y="316" class="m" text-anchor="middle">14:00</text>
+<text x="735.7" y="316" class="m" text-anchor="middle">16:00</text>
+<text x="818.9" y="316" class="m" text-anchor="middle">18:00</text>
+<text x="902.1" y="316" class="m" text-anchor="middle">20:00</text>
+<path d="M70 279.4 L153.2 279.4 L319.6 176.9 L486.1 176.9 L493 113.8 L659.4 113.8 L666.4 279.4 L916 279.4" class="series"/>
+<text x="111.6" y="271.4" class="s" text-anchor="middle">105 tx/s</text>
+<text x="402.9" y="168.9" class="s" text-anchor="middle">628 tx/s</text>
+<text x="572.7" y="131.8" class="s" text-anchor="middle">950 tx/s</text>
+<text x="787.7" y="271.4" class="s" text-anchor="middle">105 tx/s</text>
+<line x1="70" x2="916" y1="330" y2="330" class="grid"/>
+<line x1="70" x2="916" y1="366" y2="366" class="grid"/>
+<text x="111.6" y="350" class="t" text-anchor="middle">2 pods</text>
+<text x="111.6" y="388" class="s" text-anchor="middle">partida</text>
+<text x="236.4" y="350" class="t" text-anchor="middle">2 → 4 pods</text>
+<text x="236.4" y="388" class="s" text-anchor="middle">crecimiento previsible</text>
+<text x="402.9" y="350" class="t" text-anchor="middle">4 pods</text>
+<text x="402.9" y="388" class="s" text-anchor="middle">régimen estable</text>
+<text x="572.7" y="350" class="t" text-anchor="middle">7 pods</text>
+<text x="572.7" y="388" class="s" text-anchor="middle">salto de 1,5 veces</text>
+<text x="787.7" y="350" class="t" text-anchor="middle">2 pods</text>
+<text x="787.7" y="388" class="s" text-anchor="middle">reducción y drenaje de la cola</text>
+<text x="24" y="350" class="m">Ideal</text>
+<text x="24" y="388" class="m">Prueba</text>
+<text x="24" y="438" class="m">Pods ideales de order-service = demanda ÷ 157 órdenes/s por pod (entre 2 y 15). Valores de config/experimento.env; make calibrate los ajusta.</text>
+</svg>

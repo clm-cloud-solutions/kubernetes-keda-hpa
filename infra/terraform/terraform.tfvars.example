@@ -1,0 +1,22 @@
+# Copia a terraform.tfvars y ajusta. Lo único obligatorio es `location`.
+
+location = "spaincentral"
+
+# subscription_id = "00000000-0000-0000-0000-000000000000"
+# prefix          = "hpa-vs-keda"
+
+# Tamaños por defecto: 6 nodos Standard_D4as_v5 = 24 vCPU de la familia DASv5.
+# Si tu cuota no alcanza, lo más fácil de recortar es el pool de sistema:
+# system_node_count = 1          # → 20 vCPU en total
+#
+# Si el SKU no está en tu región, cambia los tres a uno equivalente de 4 vCPU:
+# system_vm_size  = "Standard_D4s_v5"
+# app_vm_size     = "Standard_D4s_v5"
+# loadgen_vm_size = "Standard_D4s_v5"
+
+# Restringir el API server a tu IP (recomendado):
+# authorized_ip_ranges = ["203.0.113.10/32"]
+
+# Variante: medir también el escalado de nodos (por defecto apagado)
+# app_autoscaling_enabled = true
+# app_max_count           = 6

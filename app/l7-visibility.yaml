@@ -1,0 +1,52 @@
+# Visibilidad L7 (HTTP) para Hubble — mismo patrón que usa KubeBolt en
+# docs/incident-simulations/three-tier-shop/55-l7-visibility.yaml.
+#
+# Cilium solo emite flujos HTTP para el tráfico que redirige a su proxy Envoy,
+# y eso ocurre únicamente cuando una CiliumNetworkPolicy con regla L7
+# (`rules.http`) selecciona el endpoint. De estos flujos salen tres cosas:
+#   · el panel Reliability y las aristas L7 del mapa en KubeBolt
+#   · las métricas hubble_http_* que guarda Prometheus
+#   · la señal de KEDA para order-service (llegadas por segundo)
+#
+# Es solo observabilidad: `http: [{}]` analiza HTTP sin filtrar nada.
+#
+# Efecto lateral a tener presente: cuando una regla de ingress selecciona un
+# endpoint, Cilium pasa ese endpoint a denegar por defecto el resto del tráfico
+# entrante. Por eso la política selecciona SOLO los cuatro servicios HTTP y
+# abre sus cuatro puertos. RabbitMQ y MongoDB quedan fuera a propósito: hablan
+# AMQP y el protocolo de Mongo, no HTTP, y una política aquí les cortaría el
+# tráfico. Las sondas del kubelet (host → pod) siguen permitidas.
+#
+# El proxy añade algo de latencia por salto; como aplica igual en los dos
+# escenarios, no sesga la comparación.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: http-visibility
+  namespace: tienda
+  labels:
+    app.kubernetes.io/part-of: aks-store-demo
+spec:
+  endpointSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values:
+          - store-front
+          - order-service
+          - makeline-service
+          - product-service
+  ingress:
+    - toPorts:
+        - ports:
+            - port: "8080" # store-front
+              protocol: TCP
+            - port: "3000" # order-service
+              protocol: TCP
+            - port: "3001" # makeline-service
+              protocol: TCP
+            - port: "3002" # product-service
+              protocol: TCP
+          rules:
+            http:
+              - {}

@@ -1,0 +1,32 @@
+{
+  "name": "hpa-vs-keda-lab",
+  "version": "1.4.0",
+  "private": true,
+  "description": "Laboratorio para comparar HPA y KEDA en AKS con Cilium + Hubble, observado con KubeBolt",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "lab": "node scripts/lab.mjs",
+    "preflight": "node scripts/lab.mjs preflight",
+    "infra-up": "node scripts/lab.mjs infra-up",
+    "platform": "node scripts/lab.mjs platform",
+    "app": "node scripts/lab.mjs app",
+    "agent": "node scripts/lab.mjs agent",
+    "smoke": "node scripts/lab.mjs smoke",
+    "check": "node scripts/lab.mjs check",
+    "calibrate": "node scripts/lab.mjs calibrate",
+    "report": "node scripts/lab.mjs report",
+    "report-serie": "node scripts/lab.mjs report serie",
+    "status": "node scripts/lab.mjs status",
+    "clean": "node scripts/lab.mjs clean",
+    "diagrams": "node scripts/lab.mjs diagrams",
+    "infra-down": "node scripts/lab.mjs infra-down",
+    "render-hpa": "node scripts/lab.mjs render hpa",
+    "render-keda": "node scripts/lab.mjs render keda",
+    "run-hpa": "node scripts/lab.mjs run hpa",
+    "run-keda": "node scripts/lab.mjs run keda",
+    "test": "node --test scripts/test/*.test.mjs"
+  }
+}

@@ -1,0 +1,77 @@
+# ESCENARIO A — HPA nativo: escala según el uso de recursos de los pods.
+#
+# Plantilla: los ${...} salen de config/experimento.env.
+#   make render-hpa     → muestra el manifiesto final
+#   make run-hpa        → lo aplica y lanza la prueba
+#
+# `metrics` lo genera el CLI a partir de HPA_*_METRIC (cpu | memory | cpu+memory)
+# y HPA_*_CPU_TARGET / HPA_*_MEMORY_TARGET. Usa el tipo ContainerResource para
+# medir solo el contenedor de la app (no el pod completo). Con dos métricas, el
+# HPA calcula las réplicas de cada una y se queda con la mayor.
+#
+# `behavior` es idéntico al del escenario KEDA: la única diferencia es la señal.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: order-service
+  namespace: tienda
+  labels:
+    lab/estrategia: hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: order-service
+  minReplicas: ${ORDER_MIN_REPLICAS}
+  maxReplicas: ${ORDER_MAX_REPLICAS}
+  metrics: ${HPA_ORDER_METRICS}
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: ${SCALE_UP_STABILIZATION_SECONDS}
+      selectPolicy: Max
+      policies:
+        - type: Percent
+          value: ${SCALE_UP_PERCENT}
+          periodSeconds: ${SCALE_UP_PERIOD_SECONDS}
+        - type: Pods
+          value: ${SCALE_UP_PODS}
+          periodSeconds: ${SCALE_UP_PERIOD_SECONDS}
+    scaleDown:
+      stabilizationWindowSeconds: ${SCALE_DOWN_STABILIZATION_SECONDS}
+      policies:
+        - type: Percent
+          value: ${SCALE_DOWN_PERCENT}
+          periodSeconds: ${SCALE_DOWN_PERIOD_SECONDS}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: makeline-service
+  namespace: tienda
+  labels:
+    lab/estrategia: hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: makeline-service
+  minReplicas: ${MAKELINE_MIN_REPLICAS}
+  maxReplicas: ${MAKELINE_MAX_REPLICAS}
+  metrics: ${HPA_MAKELINE_METRICS}
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: ${SCALE_UP_STABILIZATION_SECONDS}
+      selectPolicy: Max
+      policies:
+        - type: Percent
+          value: ${SCALE_UP_PERCENT}
+          periodSeconds: ${SCALE_UP_PERIOD_SECONDS}
+        - type: Pods
+          value: ${SCALE_UP_PODS}
+          periodSeconds: ${SCALE_UP_PERIOD_SECONDS}
+    scaleDown:
+      stabilizationWindowSeconds: ${SCALE_DOWN_STABILIZATION_SECONDS}
+      policies:
+        - type: Percent
+          value: ${SCALE_DOWN_PERCENT}
+          periodSeconds: ${SCALE_DOWN_PERIOD_SECONDS}

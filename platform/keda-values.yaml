@@ -1,0 +1,18 @@
+# KEDA 2.21 — valores del laboratorio.
+#
+#   helm upgrade --install keda kedacore/keda --version 2.21.1 \
+#     -n keda --create-namespace -f platform/keda-values.yaml
+
+# Operador, metrics-apiserver y webhooks en el pool de sistema: no compiten
+# por CPU con la tienda.
+nodeSelector:
+  lab/pool: system
+
+# Métricas propias de KEDA (puerto 8080, nombre de puerto "metrics").
+# Prometheus las raspa para registrar qué valor veía KEDA en cada instante
+# (keda_scaler_metrics_value) y si algún scaler falló.
+prometheus:
+  operator:
+    enabled: true
+  metricServer:
+    enabled: true

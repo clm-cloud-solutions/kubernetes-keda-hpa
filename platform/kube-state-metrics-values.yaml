@@ -1,0 +1,20 @@
+# kube-state-metrics — de aquí salen las réplicas deseadas/listas en el tiempo
+# y el estado de cada HPA (kube_deployment_*, kube_horizontalpodautoscaler_*).
+#
+#   helm upgrade --install kube-state-metrics \
+#     oci://ghcr.io/prometheus-community/charts/kube-state-metrics \
+#     --version 9.0.1 -n monitoring -f platform/kube-state-metrics-values.yaml
+
+fullnameOverride: kube-state-metrics
+
+nodeSelector:
+  kubernetes.io/os: linux
+  lab/pool: system
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi

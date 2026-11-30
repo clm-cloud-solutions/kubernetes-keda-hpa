@@ -1,0 +1,17 @@
+# La tienda: AKS Store Demo 2.2.0, recortada a la ruta de la transacción.
+#   kubectl apply -k app/
+#
+# No se despliegan store-admin, virtual-customer, virtual-worker ni ai-service:
+# la carga la genera k6 y nada más debe meter ruido.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespace.yaml
+  - rabbitmq.yaml
+  - mongodb.yaml
+  - order-service.yaml
+  - makeline-service.yaml
+  - product-service.yaml
+  - store-front.yaml
+  - l7-visibility.yaml

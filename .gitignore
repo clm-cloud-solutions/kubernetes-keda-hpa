@@ -1,0 +1,19 @@
+# Secretos y configuración local
+config/kubebolt.env
+config/experimento.sugerido.env
+config/cluster.env
+infra/terraform/terraform.tfvars
+
+# Estado de Terraform
+infra/terraform/.terraform/
+infra/terraform/.terraform.lock.hcl
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/crash.log
+
+# Resultados de las corridas (pesan; versiona solo los que quieras conservar)
+results/*
+!results/.gitkeep
+
+node_modules/
+.DS_Store
