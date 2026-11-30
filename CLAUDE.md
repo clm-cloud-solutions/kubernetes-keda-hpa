@@ -21,7 +21,7 @@ El resultado va a ser la base de un artículo de la newsletter de Leafar, "Kuber
 
 ## Cómo se ejecuta
 
-`node scripts/lab.mjs <comando>`. Son equivalentes `npm run <comando>` y `make <comando>`, pero el `Makefile` puede no estar en la carpeta: no lo des por hecho. `node scripts/lab.mjs help` lista los comandos.
+`node scripts/lab.mjs <comando>`. Son equivalentes `npm run <comando>` y `make <comando>` (los argumentos extra, en `ARGS`). `node scripts/lab.mjs help` lista los comandos.
 
 | Etapa | Comandos, en orden | Duración | Cómo sabes que salió bien |
 |---|---|---|---|

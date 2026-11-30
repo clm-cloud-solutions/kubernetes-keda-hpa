@@ -9,7 +9,7 @@ Todo lo demás es idéntico en los dos escenarios: la tienda, los recursos de ca
 
 ![Las dos señales que se comparan: el HPA mide el uso de CPU o memoria de los pods; KEDA mide las órdenes que llegan y la cola. En ambos decide el mismo controlador HPA.](docs/img/senales.svg)
 
-Versión 1.4.0 · ver [CHANGELOG.md](CHANGELOG.md)
+Versión 1.4.1 · ver [CHANGELOG.md](CHANGELOG.md)
 
 ## Qué necesitas
 
@@ -61,7 +61,7 @@ make infra-down     # borra todo lo de Azure; results/ queda en tu disco
 
 `make` sin argumentos lista todos los comandos. `make status` muestra el estado y `make clean` deja la tienda sin autoscaler ni pruebas en curso.
 
-Cada objetivo de `make` tiene su equivalente en npm, por si prefieres no usar `make` o no tienes el `Makefile` en la carpeta: `npm run preflight`, `npm run run-hpa`, `npm run report`, etc. Los dos llaman a `node scripts/lab.mjs <comando>`.
+Cada objetivo de `make` tiene su equivalente en npm (`npm run preflight`, `npm run run-hpa`, `npm run report`…), y los dos llaman a `node scripts/lab.mjs <comando>`. Los argumentos extra van en `ARGS`: `make infra-up ARGS=--yes`, `make check ARGS="--minutes 30"`.
 
 **Candado de contexto.** `make infra-up` anota en `config/cluster.env` el clúster que creó Terraform. Los comandos que tocan el clúster (`platform`, `app`, `agent`, `smoke`, `check`, `calibrate`, `run-*`, `status`, `clean`) se niegan a correr si kubectl apunta a otro, y fijan ese contexto en cada llamada a kubectl y a Helm, así que cambiar de contexto en otra terminal a mitad de una corrida no desvía nada. El candado cubre al CLI: los `kubectl` que escribas a mano siguen yendo al contexto que tengas activo.
 

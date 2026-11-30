@@ -75,7 +75,7 @@ export async function report(hpaId, kedaId) {
 export const EXCLUDE_MARK = 'EXCLUIDA';
 
 /**
- * make report serie — ¿la conclusión se sostiene entre pares?
+ * make report-serie — ¿la conclusión se sostiene entre pares?
  * Sin ids, toma todas las corridas HPA y KEDA completas de results/, en orden
  * cronológico, salvo las que tengan el archivo EXCLUIDA. Con ids, usa esas y en
  * ese orden. En los dos casos los pares son corridas consecutivas.

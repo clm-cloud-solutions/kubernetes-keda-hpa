@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## 1.4.1 — 2026-11-30
+
+- **`Makefile`.** La documentación y el propio CLI («Siguiente paso: make platform») usan `make <comando>`, pero el repositorio no tenía `Makefile`: cualquier `make` fallaba con «No rule to make target». Ahora cada objetivo llama a `node scripts/lab.mjs`, con los argumentos extra en `ARGS` (`make infra-up ARGS=--yes`, `make check ARGS="--minutes 30"`). Probado con GNU Make 3.81: `make help`, `make test` y todos los objetivos en simulación (`make -n`).
+- `report serie` se invoca con `make report-serie` (un objetivo de make no puede llevar un espacio).
+
 ## 1.4.0 — 2026-11-30
 
 La fase de subida brusca de carga se llama «ráfaga».
