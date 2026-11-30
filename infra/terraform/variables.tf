@@ -80,9 +80,9 @@ variable "app_max_count" {
 }
 
 variable "loadgen_vm_size" {
-  description = "Tamaño de VM del pool del generador de carga."
+  description = "Tamaño de VM del pool del generador de carga. El Job de k6 pide 6 vCPU: hace falta uno de 8."
   type        = string
-  default     = "Standard_D4as_v5"
+  default     = "Standard_D8as_v5"
 }
 
 variable "loadgen_node_count" {

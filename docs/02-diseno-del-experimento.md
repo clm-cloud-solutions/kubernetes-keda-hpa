@@ -136,7 +136,7 @@ El informe revisa y avisa si:
 | **Umbrales mal calibrados.** Un KEDA más holgado que el HPA gana por tener más pods | Mismo punto de operación derivado de la calibración; el informe muestra réplicas·minuto junto a la calidad |
 | **Cuello de botella en otro lado.** RabbitMQ, MongoDB o store-front saturados | Recursos holgados y verificación en la calibración |
 | **El proxy L7 añade latencia** | Aplica igual en los dos escenarios |
-| **Nodos sin margen.** Pods Pending por falta de CPU | Pool `app` fijo de 3 nodos (12 vCPU) frente a un máximo de unos 3,5 vCPU pedidos por los pods autoescalados. Revisa los eventos si ves pods Pending |
+| **Nodos sin margen.** Pods Pending por falta de CPU | Pool `app` fijo de 3 nodos (12 vCPU) frente a un máximo de unos 4 vCPU pedidos por los pods autoescalados (más 1,5 de los 6 pods de store-front). Revisa los eventos si ves pods Pending |
 | **Un solo perfil de carga.** Otra forma de ráfaga puede dar otro resultado | El perfil es configurable; documenta cuál usaste junto al resultado |
 | **Aplicación de demostración.** El costo por orden es bajo y homogéneo | Sirve para comparar señales; no extrapola a cualquier servicio |
 

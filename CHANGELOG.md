@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 1.4.2 — 2026-11-30
+
+- **El nodo `loadgen` por defecto no alcanzaba para k6.** Desde la 1.3.1 el Job de k6 pide 6 vCPU, pero `loadgen_vm_size` seguía por defecto en `Standard_D4as_v5` (4 vCPU): con la configuración por defecto, el pod de k6 habría quedado Pending. La primera ejecución no lo vio porque su `terraform.tfvars` pedía un D8s_v5. Ahora el valor por defecto es `Standard_D8as_v5`, y `preflight` falla si el nodo `loadgen` tiene menos vCPU de las que pide k6 más una. Prueba nueva.
+- `terraform.tfvars.example`: 28 vCPU por defecto y equivalentes Intel (`Standard_D4s_v5` y `Standard_D8s_v5`) para cuando Azure responde `AllocationFailed`.
+- `config/experimento.env`: los comentarios ya no marcan como estimados valores que salen de la calibración.
+- README: requisitos (28 vCPU, `make` opcional, KubeBolt solo para observar), la serie de 3 pares con `make report-serie`, cómo calibrar con un número de pods realista, resultados de la primera ejecución y estado de la verificación al día.
+
 ## 1.4.1 — 2026-11-30
 
 - **`Makefile`.** La documentación y el propio CLI («Siguiente paso: make platform») usan `make <comando>`, pero el repositorio no tenía `Makefile`: cualquier `make` fallaba con «No rule to make target». Ahora cada objetivo llama a `node scripts/lab.mjs`, con los argumentos extra en `ARGS` (`make infra-up ARGS=--yes`, `make check ARGS="--minutes 30"`). Probado con GNU Make 3.81: `make help`, `make test` y todos los objetivos en simulación (`make -n`).

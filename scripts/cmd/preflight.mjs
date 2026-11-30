@@ -79,7 +79,7 @@ export async function preflight() {
           const pools = [
             { name: 'system', size: tfvar(text, 'system_vm_size', 'Standard_D4as_v5'), count: Number(tfvar(text, 'system_node_count', '2')) },
             { name: 'app', size: tfvar(text, 'app_vm_size', 'Standard_D4as_v5'), count: Number(tfvar(text, 'app_node_count', '3')) },
-            { name: 'loadgen', size: tfvar(text, 'loadgen_vm_size', 'Standard_D4as_v5'), count: Number(tfvar(text, 'loadgen_node_count', '1')) },
+            { name: 'loadgen', size: tfvar(text, 'loadgen_vm_size', 'Standard_D8as_v5'), count: Number(tfvar(text, 'loadgen_node_count', '1')) },
           ];
           checkSkusAndQuota(location, pools, fail);
         }
@@ -90,6 +90,14 @@ export async function preflight() {
   log.step('Resultado');
   if (problems > 0) throw new LabError(`${problems} problema(s) por resolver antes de seguir.`);
   log.ok('Todo listo. Siguiente paso: make infra-up');
+}
+
+/** CPU (en núcleos) que pide el contenedor de k6, leída de loadtest/k6-job.yaml. */
+export function k6CpuRequest() {
+  const text = readFileSync(join(ROOT, 'loadtest/k6-job.yaml'), 'utf8');
+  const match = text.match(/requests:\s*\n\s*cpu:\s*"?(\d+(?:\.\d+)?)(m?)"?/);
+  if (!match) return null;
+  return match[2] === 'm' ? Number(match[1]) / 1000 : Number(match[1]);
 }
 
 /**
@@ -122,6 +130,14 @@ function checkSkusAndQuota(location, pools, fail) {
     const vcpus = Number((sku.capabilities ?? []).find((/** @type {any} */ c) => c.name === 'vCPUs')?.value ?? 0);
     info[size] = { vcpus, family: sku.family ?? '' };
     log.ok(`${size} disponible en ${location} (${vcpus} vCPU, familia ${sku.family})`);
+  }
+
+  // k6 tiene que caber en el nodo loadgen: su Job pide la CPU de loadtest/k6-job.yaml
+  // y el nodo reserva parte para el sistema y los DaemonSets (Cilium, agente).
+  const loadgen = pools.find((pool) => pool.name === 'loadgen');
+  const k6Cores = k6CpuRequest();
+  if (loadgen && info[loadgen.size] && k6Cores !== null && info[loadgen.size].vcpus < k6Cores + 1) {
+    fail(`${loadgen.size} tiene ${info[loadgen.size].vcpus} vCPU y el Job de k6 pide ${k6Cores}: el pod quedaría Pending. Usa un nodo de 8 vCPU para loadgen (Standard_D8as_v5 o Standard_D8s_v5).`);
   }
 
   /** @type {Record<string, number>} */

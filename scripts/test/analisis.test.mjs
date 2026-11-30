@@ -138,6 +138,16 @@ test('las pérdidas de Hubble avisan pero no bloquean si la señal coincide con 
   assert.ok(!items.some((w) => w.blocking));
 });
 
+test('k6 cabe en el nodo loadgen por defecto', async () => {
+  // El Job pide 6 vCPU: con el loadgen de 4 vCPU que traía el repo, el pod quedaba Pending.
+  const { k6CpuRequest } = await import('../cmd/preflight.mjs');
+  assert.equal(k6CpuRequest(), 6);
+  const tf = readFileSync(join(ROOT, 'infra/terraform/variables.tf'), 'utf8');
+  const size = /variable "loadgen_vm_size"[\s\S]*?default\s*=\s*"([^"]+)"/.exec(tf)?.[1] ?? '';
+  const vcpus = Number(/Standard_[A-Z]+(\d+)/.exec(size)?.[1]);
+  assert.ok(vcpus >= 8, `loadgen por defecto ${size}: ${vcpus} vCPU`);
+});
+
 test('el Job de k6 recibe el experimento completo y el modo', () => {
   const job = renderK6Job({ runId: 'hpa-20261122-031500', strategy: 'hpa', image: LAB.K6_IMAGE, exp: EXP, mode: 'compras' });
   assert.match(job, /name: k6-hpa-20261122-031500/);
