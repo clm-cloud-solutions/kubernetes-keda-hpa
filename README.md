@@ -173,3 +173,7 @@ El proyecto se escribió sin acceso a un clúster y su primera ejecución real f
 - KEDA con un umbral más bajo o con un disparador de CPU además del de demanda.
 - Otras regiones y familias de VM.
 - El `fallback` de KEDA si Prometheus deja de responder (no está configurado).
+
+## Licencia
+
+[MIT](LICENSE) · CLM Cloud Solutions

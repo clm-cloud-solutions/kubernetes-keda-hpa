@@ -2,6 +2,7 @@
   "name": "hpa-vs-keda-lab",
   "version": "1.4.2",
   "private": true,
+  "license": "MIT",
   "description": "Laboratorio para comparar HPA y KEDA en AKS con Cilium + Hubble, observado con KubeBolt",
   "type": "module",
   "engines": {
